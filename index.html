@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AquaGuard — Safeguard Our Waters</title>
+
+  <!-- Leaflet (map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root {
+      /* Swap this to your image: url('data:image/png;base64,....') or url('YOUR_FILE.png') */
+      --home-bg: linear-gradient(0deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('./Blue\ Illustrative\ Managing\ Plastic\ Waste\ in\ the\ Ocean\ Presentation.png') center/cover no-repeat fixed;
+      --bg: #f6fbff;
+      --card: #ffffff;
+      --text: #0c2a45;
+      --muted: #5e7b97;
+      --accent: #0d72c7;
+      --accent-2: #39a4ff;
+      --ok: #20b37a;
+      --warn: #ffbf3f;
+      --bad: #e2555a;
+      --nav: #0b5a9d;
+      --nav-text: #eaf6ff;
+      --chip: #e9f4ff;
+      --border: #d6e6f7;
+      --shadow: 0 8px 28px rgba(2, 38, 84, .1);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1620;
+      --card: #0f202e;
+      --text: #e8f2ff;
+      --muted: #9cb6ce;
+      --accent: #39a4ff;
+      --accent-2: #7cc6ff;
+      --ok: #4bd7a2;
+      --warn: #ffd36b;
+      --bad: #ff7b82;
+      --nav: #0a355a;
+      --nav-text: #dff0ff;
+      --chip: #062236;
+      --border: #1a3a57;
+      --shadow: 0 12px 30px rgba(0, 0, 0, .35);
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    /* NAVBAR */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(180deg, var(--nav) 0%, #0a4f8a 100%);
+      color: var(--nav-text);
+      box-shadow: var(--shadow);
+      padding: 8px 0;
+    }
+
+    .nav {
+      max-width: 1200px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      /* Increased gap */
+      padding: 10px 24px;
+      /* Increased horizontal padding */
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: .2px;
+      min-width: 140px;
+      /* Ensure brand takes consistent space */
+    }
+
+    nav {
+      display: flex;
+      gap: 20px;
+      /* Added gap between nav items */
+      align-items: center;
+      justify-content: center;
+    }
+
+    nav a {
+      color: var(--nav-text);
+      text-decoration: none;
+      padding: 8px 16px;
+      /* Increased padding */
+      border-radius: 14px;
+      font-weight: 600;
+      opacity: .9;
+      white-space: nowrap;
+      /* Prevent text wrapping */
+    }
+
+    .toggles {
+      display: none !important;
+    }
+
+    /* Hide old toggles in navbar */
+
+    .floating-toggles {
+      position: absolute;
+      top: 70px;
+      right: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 100;
+    }
+
+    .circle-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: #1565c0;
+      font-size: 22px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .circle-btn:hover {
+      background: #e3f2fd;
+    }
+
+    /* SECTIONS (SPA pages) */
+    main {
+      max-width: 1150px;
+      margin: 0 auto;
+      padding: 18px 14px 60px
+    }
+
+    section.page {
+      display: none;
+      animation: fade .25s ease
+    }
+
+    section.page.active {
+      display: block
+    }
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+        transform: translateY(4px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* HOME */
+    .hero {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      min-height: 700px;
+      /* Increase this value if needed */
+      color: #111;
+      background: var(--home-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 0 60px 0;
+      /* Add vertical padding */
+    }
+
+    .hero-content {
+      position: relative;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero p,
+    .hero h1,
+    .hero h2 {
+      color: #000000 !important;
+    }
+
+    .stat p,
+    .meta {
+      color: #222 !important;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(800px 300px at 110% -10%, rgba(255, 255, 255, .15), transparent 60%),
+        radial-gradient(800px 300px at -10% 110%, rgba(255, 255, 255, .1), transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 38px;
+      letter-spacing: .2px
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      font-size: 18px;
+      opacity: .95
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 18px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow)
+    }
+
+    .stat h3 {
+      margin: 0;
+      font-size: 28px
+    }
+
+    .stat p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-weight: 700
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      align-items: center;
+      margin-top: 18px
+    }
+
+    .flow .step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      text-align: center;
+      font-weight: 700;
+      display: grid;
+      gap: 6px;
+      box-shadow: var(--shadow)
+    }
+
+    .arrow {
+      text-align: center;
+      font-size: 22px;
+      color: var(--muted)
+    }
+
+    /* FORMS & LISTS */
+    form {
+      display: grid;
+      gap: 12px
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text)
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical
+    }
+
+    label {
+      font-weight: 700
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, 1fr)
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, 1fr)
+    }
+
+    .report {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+      box-shadow: var(--shadow)
+    }
+
+    .report img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border)
+    }
+
+    .report .meta {
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    .vote-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px
+    }
+
+    .vote-row button {
+      padding: 6px 10px;
+      border-radius: 10px
+    }
+
+    .comment-box {
+      margin-top: 8px;
+      display: grid;
+      gap: 8px
+    }
+
+    .comment {
+      background: var(--chip);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 10px
+    }
+
+    /* MAPS */
+    #reportMap,
+    #hotspotMap {
+      width: 100%;
+      height: 360px;
+      border-radius: 16px;
+      border: 1px solid var(--border)
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 10px
+    }
+
+    /* SMALL */
+    @media (max-width:860px) {
+      .stats {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .grid.two {
+        grid-template-columns: 1fr
+      }
+
+      .grid.three {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .report {
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* FLOATING TOGGLES */
+    .floating-toggles {
+      position: absolute;
+      top: 70px;
+      right: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 100;
+    }
+
+    .circle-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: none;
+      background: #fff;
+      color: #1565c0;
+      font-size: 22px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .circle-btn:hover {
+      background: #e3f2fd;
+    }
+
+    /* Highlighted How AquaGuard Works Section */
+    .how-highlight {
+      background: linear-gradient(120deg, #e3f2fd 60%, #bbdefb 100%);
+      border-radius: 40px;
+      box-shadow: 0 8px 40px rgba(13, 114, 199, 0.13);
+      padding: 48px 40px 56px 40px;
+      margin-top: 40px;
+      margin-bottom: 0;
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 1300px;
+      width: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+      box-sizing: border-box;
+    }
+
+    /* Add this media query for responsiveness */
+    @media (max-width: 1400px) {
+      .how-highlight {
+        margin-left: 32px;
+        margin-right: 32px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .how-highlight {
+        margin-left: 8px;
+        margin-right: 8px;
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+    }
+
+    /* ------------------- */
+    /*  ADDITIONAL STYLES  */
+    /* ------------------- */
+
+    /* BUTTONS */
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--accent-2);
+      transform: translateY(-2px);
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .btn.ghost:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    /* INPUTS & TEXTAREA */
+    input,
+    textarea {
+      transition: border-color 0.3s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    /* LINKS */
+    a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    a:hover {
+      color: var(--accent-2);
+    }
+
+    /* SHARED */
+    h2 {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 4px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    h2:after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      bottom: -4px;
+      left: 0;
+      background: var(--accent);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+
+    h2:hover:after {
+      transform: scaleX(1);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1200px) {
+      .nav {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .brand {
+        justify-content: center;
+      }
+
+      .hero {
+        padding: 40px 0;
+        min-height: 600px;
+      }
+
+      .hero h1 {
+        font-size: 32px;
+      }
+
+      .hero p {
+        font-size: 16px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .flow {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .grid.two {
+        grid-template-columns: 1fr;
+      }
+
+      .grid.three {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .report {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .hero {
+        padding: 30px 0;
+      }
+
+      .hero h1 {
+        font-size: 28px;
+      }
+
+      .hero p {
+        font-size: 14px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .grid.two,
+      .grid.three {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 20px 0;
+        min-height: 500px;
+      }
+
+      .hero h1 {
+        font-size: 24px;
+      }
+
+      .hero p {
+        font-size: 13px;
+      }
+
+      .btn {
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .report img {
+        height: 100px;
+      }
+    }
+
+    /* GOVERNMENT LINKS STYLING */
+    .gov-links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .gov-link-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .gov-link-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(13, 114, 199, 0.15);
+      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--card) 0%, var(--chip) 100%);
+    }
+
+    .gov-icon {
+      font-size: 32px;
+      min-width: 50px;
+      text-align: center;
+      filter: grayscale(0.2);
+    }
+
+    .gov-link-content {
+      flex: 1;
+    }
+
+    .gov-link-content h4 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .gov-link-content p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .gov-arrow {
+      font-size: 24px;
+      color: var(--accent);
+      opacity: 0.6;
+      transition: all 0.3s ease;
+    }
+
+    .gov-link-card:hover .gov-arrow {
+      opacity: 1;
+      transform: translateX(4px);
+    }
+
+    @media (max-width: 768px) {
+      .gov-links-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body data-theme="light">
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo">AQ</div>
+        <div>AquaGuard</div>
+      </div>
+      <nav id="nav" class="grow">
+        <a href="#home" data-route="home" class="active" data-i18n="nav_home">Home</a>
+        <a href="#report" data-route="report" data-i18n="nav_report">Report</a>
+        <a href="#list" data-route="list" data-i18n="nav_list">Reports List</a>
+        <a href="#map" data-route="map" data-i18n="nav_map">Pollution Map</a>
+        <a href="#awareness" data-route="awareness" data-i18n="nav_awareness">Awareness</a>
+        <a href="#resolved" data-route="resolved" data-i18n="nav_resolved">Resolved</a>
+        <a href="#volunteer" data-route="volunteer" data-i18n="nav_volunteer">Volunteer</a>
+        <a href="#about" data-route="about" data-i18n="nav_about">About Us</a>
+      </nav>
+    </div>
+  </header>
+  <div class="floating-toggles">
+    <button id="langBtn" class="circle-btn" title="Language">🌐</button>
+    <button id="themeBtn" class="circle-btn" title="Theme">🌓</button>
+    <button id="loginBtn" class="circle-btn" title="Login/Signup">👤</button>
+  </div>
+
+  <main>
+
+    <!-- HOME -->
+    <section id="home" class="page active">
+      <div class="hero">
+        <div class="hero-content">
+          <h1 data-i18n="home_title">Together, let’s keep our rivers, lakes & oceans clean.</h1>
+          <p data-i18n="home_sub">
+            AquaGuard empowers citizens to report water pollution, support cleanup efforts, and spread awareness.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <a class="btn" href="#report" data-route="report" data-i18n="cta_report">Report Pollution</a>
+            <a class="btn ghost" href="#volunteer" data-route="volunteer" data-i18n="cta_volunteer">Join as
+              Volunteer</a>
+          </div>
+
+          <div class="stats">
+            <div class="stat card">
+              <h3 id="statReports">45</h3>
+              <p data-i18n="stat_reports">Total Reports</p>
+            </div>
+            <div class="stat card">
+              <h3 id="statCleaned">30</h3>
+              <p data-i18n="stat_cleaned">Sites Cleaned</p>
+            </div>
+            <div class="stat card">
+              <h3 id="statVolunteers">50</h3>
+              <p data-i18n="stat_volunteers">Active Volunteers</p>
+            </div>
+            <div class="stat card">
+              <h3 id="statSaved">15</h3>
+              <p data-i18n="stat_saved">Water Bodies Saved</p>
+            </div>
+          </div>
+
+          <div class="how-highlight">
+            <h2 class="how-title" data-i18n="how_title">How AquaGuard Works</h2>
+            <div class="steps">
+              <div class="step-card">
+                <div class="step-icon">📷</div>
+                <div class="step-title">1. Spot & Report</div>
+                <div class="step-desc">See pollution? Snap a photo, describe the the issue, and submit the location.
+                  <span style="color: #1a7f37;">Every report counts!</span></div>
+              </div>
+              <div class="step-card">
+                <div class="step-icon">📍</div>
+                <div class="step-title">2. Map & Track</div>
+                <div class="step-desc">Your report appears on our public map, helping authorities and volunteers
+                  identify hotspots and take action.</div>
+              </div>
+              <div class="step-card">
+                <div class="step-icon">🧹</div>
+                <div class="step-title">3. Restore & Revive</div>
+                <div class="step-desc">Community and officials organize cleanups. Track progress as sites are restored
+                  and revived!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORT -->
+    <section id="report" class="page">
+      <h2 data-i18n="report_title">Submit a Pollution Report</h2>
+      <div class="grid two">
+        <div class="card">
+          <form id="reportForm">
+            <label data-i18n="report_photo">Photo (simulated upload)</label>
+            <input type="file" id="photo" accept="image/*" />
+
+            <label data-i18n="report_desc">Description</label>
+            <textarea id="desc" placeholder="Short description..."></textarea>
+
+            <label data-i18n="report_loc">Location (auto-detected)</label>
+            <div id="reportMap"></div>
+
+            <div class="grid two" style="margin-top:10px">
+              <input id="lat" placeholder="Lat" readonly />
+              <input id="lng" placeholder="Lng" readonly />
+            </div>
+
+            <button class="btn" type="submit" data-i18n="submit">Submit</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3 data-i18n="report_hint_h">Tips</h3>
+          <ul style="margin-top:6px">
+            <li data-i18n="report_hint_1">Ensure the photo clearly shows the issue.</li>
+            <li data-i18n="report_hint_2">Avoid unsafe areas; prioritize personal safety.</li>
+            <li data-i18n="report_hint_3">Descriptions help NGOs plan effective actions.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIST -->
+    <section id="list" class="page">
+      <h2 data-i18n="list_title">Recent Reports</h2>
+      <div id="reportList" class="grid" style="grid-template-columns:1fr; max-height:70vh; overflow:auto"></div>
+    </section>
+
+    <!-- RESOLVED -->
+    <section id="resolved" class="page">
+      <h2 data-i18n="resolved_title">Resolved Reports</h2>
+      <div id="resolvedList" class="grid" style="grid-template-columns:1fr; gap:12px"></div>
+    </section>
+
+    <!-- MAP -->
+    <section id="map" class="page">
+      <h2 data-i18n="map_title">Pollution Hotspots</h2>
+      <div id="hotspotMap"></div>
+    </section>
+
+    <!-- AWARENESS -->
+    <section id="awareness" class="page">
+      <h2 data-i18n="aware_title">Awareness & Action</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3 data-i18n="tips_title">Tips to reduce water pollution</h3>
+          <ul style="line-height:1.7">
+            <li data-i18n="tip_1">Dispose of waste properly; avoid dumping into drains.</li>
+            <li data-i18n="tip_2">Use eco-friendly household & personal products.</li>
+            <li data-i18n="tip_3">Participate in local clean-up drives.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 data-i18n="gov_title">Government Initiatives</h3>
+          <ul style="line-height:1.7">
+            <li><b>Namami Gange Programme</b> — <span data-i18n="gov_ganga">conservation of Ganga river
+                ecosystem.</span></li>
+            <li><b>Jal Shakti Abhiyan</b> — <span data-i18n="gov_jal">water conservation & security campaign.</span>
+            </li>
+            <li><b>Swachh Bharat Mission</b> — <span data-i18n="gov_swachh">sanitation and waste management.</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Government Reporting Links -->
+      <div class="card" style="margin-top:24px">
+        <h2 style="border-bottom:none; margin-bottom:12px">📢 Report Water Pollution to Government</h2>
+        <p style="color:var(--muted); margin-bottom:20px">Use these official government portals to file complaints about
+          water pollution and illegal dumping. Your report can make a real difference!</p>
+
+        <div style="text-align:center; margin:24px 0">
+          <img src="./govt_reporting_guide.png" alt="How to Report Water Pollution Online"
+            style="max-width:100%; border-radius:12px; box-shadow:var(--shadow)" />
+        </div>
+
+        <h3 style="margin-top:24px; margin-bottom:16px">🔗 Official Government Portals</h3>
+        <div class="gov-links-grid">
+          <a href="https://greentribunal.in/contact-us.php" target="_blank" class="gov-link-card">
+            <div class="gov-icon">⚖️</div>
+            <div class="gov-link-content">
+              <h4>National Green Tribunal</h4>
+              <p>File environmental complaints and appeals</p>
+            </div>
+            <div class="gov-arrow">→</div>
+          </a>
+
+          <a href="https://cpcb.nic.in/contact-us/" target="_blank" class="gov-link-card">
+            <div class="gov-icon">🏭</div>
+            <div class="gov-link-content">
+              <h4>Central Pollution Control Board</h4>
+              <p>Report industrial pollution and water quality issues</p>
+            </div>
+            <div class="gov-arrow">→</div>
+          </a>
+
+          <a href="https://pgportal.gov.in/" target="_blank" class="gov-link-card">
+            <div class="gov-icon">📝</div>
+            <div class="gov-link-content">
+              <h4>Public Grievance Portal</h4>
+              <p>Central government grievance redressal system</p>
+            </div>
+            <div class="gov-arrow">→</div>
+          </a>
+
+          <a href="https://nwm.gov.in/grievances%E2%80%99-redressal" target="_blank" class="gov-link-card">
+            <div class="gov-icon">♻️</div>
+            <div class="gov-link-content">
+              <h4>National Waste Management</h4>
+              <p>Report waste dumping and management issues</p>
+            </div>
+            <div class="gov-arrow">→</div>
+          </a>
+
+          <a href="https://investgnida.in/myGNIDAServices/CitizenServices/Citizen_Services.aspx" target="_blank"
+            class="gov-link-card">
+            <div class="gov-icon">🏘️</div>
+            <div class="gov-link-content">
+              <h4>GNIDA Citizen Services</h4>
+              <p>Greater Noida area pollution complaints</p>
+            </div>
+            <div class="gov-arrow">→</div>
+          </a>
+
+          <a href="https://gbnagar.nic.in/service/public_grievance/" target="_blank" class="gov-link-card">
+            <div class="gov-icon">🏛️</div>
+            <div class="gov-link-content">
+              <h4>GB Nagar Public Grievance</h4>
+              <p>Gautam Buddha Nagar district complaints</p>
+            </div>
+            <div class="gov-arrow">→</div>
+          </a>
+        </div>
+
+        <div
+          style="background:var(--chip); border:1px solid var(--border); border-radius:12px; padding:16px; margin-top:24px">
+          <h4 style="margin-top:0">💡 Tips for Filing Government Complaints:</h4>
+          <ul style="line-height:1.8; margin-bottom:0">
+            <li><b>Take clear photos</b> of the pollution site from multiple angles</li>
+            <li><b>Note the exact location</b> with landmarks and GPS coordinates</li>
+            <li><b>Describe the issue</b> in detail: type of pollution, duration, severity</li>
+            <li><b>Provide your contact</b> information for follow-up</li>
+            <li><b>Keep a copy</b> of your complaint reference number for tracking</li>
+            <li><b>Follow up regularly</b> on your complaint status</li>
+          </ul>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- VOLUNTEER -->
+    <section id="volunteer" class="page">
+      <div class="grid two">
+        <div class="card">
+          <h2 data-i18n="vol_title">Volunteer with AquaGuard</h2>
+          <p class="meta" style="margin-top:-6px" data-i18n="vol_sub">Help organize cleanups, verify reports, and spread
+            awareness.</p>
+          <div class="stat card" style="display:inline-block">
+            <h3 id="volCount">50</h3>
+            <p data-i18n="vol_count">Registered Volunteers</p>
+          </div>
+          <form id="volForm" style="margin-top:12px">
+            <div class="grid two">
+              <div>
+                <label data-i18n="name">Name</label>
+                <input id="vname" required />
+              </div>
+              <div>
+                <label data-i18n="phone">Phone</label>
+                <input id="vphone" required />
+              </div>
+            </div>
+            <label>Email</label>
+            <input id="vemail" type="email" required />
+            <label data-i18n="msg">Why do you want to volunteer?</label>
+            <textarea id="vmsg" required></textarea>
+            <button class="btn" type="submit" data-i18n="apply">Apply</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3 data-i18n="vol_benefits">Benefits</h3>
+          <ul style="line-height:1.7">
+            <li data-i18n="vol_b1">Make a direct impact on local water bodies.</li>
+            <li data-i18n="vol_b2">Meet like-minded eco-warriors & NGOs.</li>
+            <li data-i18n="vol_b3">Receive appreciation certificates.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="page">
+      <h2 data-i18n="about_title">About Us</h2>
+      <div class="grid two">
+        <div class="card">
+          <h3 data-i18n="mission">Our Mission</h3>
+          <p data-i18n="mission_text">Safeguard and protect water bodies by enabling citizens to report pollution and by
+            spreading awareness & action.</p>
+          <h3 data-i18n="values">Values</h3>
+          <ul>
+            <li data-i18n="v1">Transparency & community participation</li>
+            <li data-i18n="v2">Data-driven decision making</li>
+            <li data-i18n="v3">Sustainable, inclusive cleanups</li>
+          </ul>
+          <h3 data-i18n="vision">Vision</h3>
+          <p data-i18n="vision_text">Healthy, resilient water ecosystems across India powered by citizen action.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="contact">Contact</h3>
+          <p><b>Krishna Jena</b><br />📞 9560049499<br />✉️ 2023454015.krishna@ug.sharda.ac.in</p>
+          <p><b>Hritik</b><br />📞 7678101750<br />✉️ 2023493345.Hritik@ug.sharda.ac.in</p>
+          <h4 style="margin-top:12px" data-i18n="ngo_contacts">NGO Contacts</h4>
+          <ul>
+            <li>Clean Water Initiative: +91-9876543211</li>
+            <li>EcoWarriors India: +91-9876543212</li>
+            <li>Save Rivers Foundation: +91-9876543213</li>
+            <li>BluePlanet Guardians: +91-9876543214</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>© <span id="year"></span> AquaGuard • <span data-i18n="footer">Let’s protect every drop.</span></footer>
+
+  <!-- LOGIN / SIGNUP MODAL (beautified) -->
+  <div id="authModal"
+    style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:70; display:grid; place-items:center">
+    <div class="card"
+      style="width:min(420px,95%); padding:32px 28px; border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px">
+        <h2 id="authTitle" style="margin:0; font-size:28px">Welcome Back</h2>
+        <button onclick="toggleAuth(false)" class="btn ghost"
+          style="padding:8px 12px; border-radius:50%; width:40px; height:40px">✕</button>
+      </div>
+
+      <div id="authForms">
+        <!-- Login Form -->
+        <form id="loginForm" style="display:block">
+          <p style="color:var(--muted); margin-bottom:20px">Sign in to your account</p>
+          <div style="margin-bottom:16px">
+            <label style="display:block; margin-bottom:6px; font-weight:600">Email</label>
+            <input id="loginEmail" type="email" required placeholder="Enter your email"
+              style="width:100%; padding:12px 16px; border-radius:10px; border:2px solid var(--border); font-size:15px" />
+          </div>
+          <div style="margin-bottom:20px">
+            <label style="display:block; margin-bottom:6px; font-weight:600">Password</label>
+            <input id="loginPass" type="password" required placeholder="Enter your password"
+              style="width:100%; padding:12px 16px; border-radius:10px; border:2px solid var(--border); font-size:15px" />
+          </div>
+          <button class="btn" type="submit"
+            style="width:100%; padding:14px; font-size:16px; border-radius:10px; margin-bottom:16px">Sign In</button>
+          <p style="text-align:center; color:var(--muted); font-size:14px">
+            Don't have an account?
+            <a href="#" onclick="event.preventDefault(); toggleForms()"
+              style="color:var(--accent); font-weight:600; text-decoration:none">Sign Up</a>
+          </p>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signupForm" style="display:none">
+          <p style="color:var(--muted); margin-bottom:20px">Create your account</p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px">
+            <div>
+              <label style="display:block; margin-bottom:6px; font-weight:600">Name</label>
+              <input id="suName" required placeholder="Full name"
+                style="width:100%; padding:12px 16px; border-radius:10px; border:2px solid var(--border); font-size:15px" />
+            </div>
+            <div>
+              <label style="display:block; margin-bottom:6px; font-weight:600">Phone</label>
+              <input id="suPhone" required placeholder="Phone number"
+                style="width:100%; padding:12px 16px; border-radius:10px; border:2px solid var(--border); font-size:15px" />
+            </div>
+          </div>
+          <div style="margin-bottom:16px">
+            <label style="display:block; margin-bottom:6px; font-weight:600">Email</label>
+            <input id="suEmail" type="email" required placeholder="Enter your email"
+              style="width:100%; padding:12px 16px; border-radius:10px; border:2px solid var(--border); font-size:15px" />
+          </div>
+          <div style="margin-bottom:20px">
+            <label style="display:block; margin-bottom:6px; font-weight:600">Password</label>
+            <input id="suPass" type="password" required placeholder="Create a password"
+              style="width:100%; padding:12px 16px; border-radius:10px; border:2px solid var(--border); font-size:15px" />
+          </div>
+          <button class="btn" type="submit"
+            style="width:100%; padding:14px; font-size:16px; border-radius:10px; margin-bottom:16px">Create
+            Account</button>
+          <p style="text-align:center; color:var(--muted); font-size:14px">
+            Already have an account?
+            <a href="#" onclick="event.preventDefault(); toggleForms()"
+              style="color:var(--accent); font-weight:600; text-decoration:none">Sign In</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* -------------------------- UTIL: SPA ROUTER -------------------------- */
+    const pages = ["home", "report", "list", "map", "awareness", "resolved", "volunteer", "about"];
+    const show = id => {
+      document.querySelectorAll("section.page").forEach(s => s.classList.remove("active"));
+      (document.getElementById(id) || document.getElementById("home")).classList.add("active");
+      document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.dataset.route === id));
+      if (id === "map") setTimeout(initHotspotMap, 10);
+      if (id === "report") setTimeout(initReportMap, 10);
+      if (id === "list" || id === "resolved") renderLists();
+    };
+    window.addEventListener("hashchange", () => show(location.hash.replace("#", "") || "home"));
+    document.querySelectorAll('[data-route]').forEach(a => a.addEventListener('click', e => {
+      const r = a.getAttribute('href') || ("#" + a.dataset.route);
+      // SPA navigation: prevent default and update hash
+      e.preventDefault();
+      location.hash = r.startsWith("#") ? r : ("#" + r);
+    }));
+    const langBtn = document.getElementById('langBtn');
+    themeBtn.onclick = () => {
+      const next = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.body.setAttribute('data-theme', next);
+      localStorage.setItem('aq_theme', next);
+    };
+    const savedTheme = localStorage.getItem('aq_theme'); if (savedTheme) document.body.setAttribute('data-theme', savedTheme);
+
+    const i18n = {
+      en: {
+        tagline: "Safeguard & Protect Water Bodies",
+        nav_home: "Home", nav_report: "Report", nav_list: "Reports List", nav_map: "Pollution Map",
+        nav_awareness: "Awareness", nav_resolved: "Resolved", nav_volunteer: "Volunteer", nav_about: "About Us",
+        home_title: "Together, let’s keep our rivers, lakes & oceans clean.",
+        home_sub: "AquaGuard empowers citizens to report water pollution, support cleanup efforts, and spread awareness.",
+        cta_report: "Report Pollution", cta_volunteer: "Join as Volunteer",
+        stat_reports: "Total Reports", stat_cleaned: "Sites Cleaned", stat_volunteers: "Active Volunteers", stat_saved: "Water Bodies Saved",
+        how_title: "How AquaGuard Works",
+        how_1: "See pollution", how_2: "Upload photo + description", how_3: "Auto geotag", how_4: "NGOs/Admins review", how_5: "Issue resolved", how_6: "Moves to Resolved",
+
+        report_title: "Submit a Pollution Report",
+        report_photo: "Photo (simulated upload)", report_desc: "Description", report_loc: "Location (auto-detected)",
+        submit: "Submit", report_hint_h: "Tips",
+        report_hint_1: "Ensure the photo clearly shows the issue.",
+        report_hint_2: "Avoid unsafe areas; prioritize personal safety.",
+        report_hint_3: "Descriptions help NGOs plan effective actions.",
+
+        list_title: "Recent Reports",
+        resolved_title: "Resolved Reports",
+        map_title: "Pollution Hotspots",
+
+        aware_title: "Awareness & Action", tips_title: "Tips to reduce water pollution",
+        tip_1: "Dispose of waste properly; avoid dumping into drains.",
+        tip_2: "Use eco-friendly household & personal products.",
+        tip_3: "Participate in local clean-up drives.",
+        gov_title: "Government Initiatives",
+        gov_ganga: "conservation of Ganga river ecosystem.",
+        gov_jal: "water conservation & security campaign.",
+        gov_swachh: "sanitation and waste management.",
+
+        vol_title: "Volunteer with AquaGuard", vol_sub: "Help organize cleanups, verify reports, and spread awareness.",
+        vol_count: "Registered Volunteers",
+        vol_benefits: "Benefits", vol_b1: "Make a direct impact on local water bodies.", vol_b2: "Meet like-minded eco-warriors & NGOs.", vol_b3: "Receive appreciation certificates.",
+        name: "Name", phone: "Phone", msg: "Why do you want to volunteer?", apply: "Apply",
+
+        about_title: "About Us", mission: "Our Mission", mission_text: "Safeguard and protect water bodies by enabling citizens to report pollution and by spreading awareness & action.",
+        values: "Values", v1: "Transparency & community participation", v2: "Data-driven decision making", v3: "Sustainable, inclusive cleanups",
+        vision: "Vision", vision_text: "Healthy, resilient water ecosystems across India powered by citizen action.",
+        contact: "Contact", ngo_contacts: "NGO Contacts",
+
+        footer: "Let’s protect every drop.",
+        login: "Login", signup: "Signup", password: "Password",
+      },
+      hi: {
+        tagline: "जल निकायों की सुरक्षा करें",
+        nav_home: "होम", nav_report: "रिपोर्ट", nav_list: "रिपोर्ट सूची", nav_map: "प्रदूषण मानचित्र",
+        nav_awareness: "जागरूकता", nav_resolved: "निवारित", nav_volunteer: "स्वयंसेवक", nav_about: "हमारे बारे में",
+        home_title: "आइए मिलकर नदियों, झीलों और महासागरों को स्वच्छ रखें।",
+        home_sub: "AquaGuard नागरिकों को जल-प्रदर्शन रिपोर्ट करने, सफाई अभियानों में सहयोग और जागरूकता फैलाने में सक्षम बनाता है।",
+        cta_report: "प्रदूषण रिपोर्ट करें", cta_volunteer: "स्वयंसेवक बनें",
+        stat_reports: "कुल रिपोर्ट", stat_cleaned: "साफ किए गए स्थल", stat_volunteers: "सक्रिय स्वयंसेवक", stat_saved: "बचाए गए जल निकाय",
+        how_title: "AquaGuard कैसे काम करता है",
+        how_1: "प्रदूषण दिखा", how_2: "फ़ोटो व विवरण अपलोड", how_3: "स्थान स्वतः जुड़ता है", how_4: "NGO/प्रशासन जाँच", how_5: "समस्या हल", how_6: "रिपोर्ट ‘निवारित’ में जाती है",
+
+        report_title: "प्रदूषण रिपोर्ट जमा करें",
+        report_photo: "फ़ोटो (सिम्युलेटेड)", report_desc: "विवरण", report_loc: "स्थान (स्वतः)",
+        submit: "जमा करें", report_hint_h: "सुझाव",
+        report_hint_1: "फ़ोटो में समस्या स्पष्ट दिखे।",
+        report_hint_2: "असुरक्षित स्थानों से बचें; सुरक्षा प्राथमिकता।",
+        report_hint_3: "विवरण से NGOs बेहतर कार्रवाई कर पाते हैं।",
+
+        list_title: "हाल की रिपोर्टें",
+        resolved_title: "निवारित रिपोर्टें",
+        map_title: "प्रदूषण हॉटस्पॉट",
+
+        aware_title: "जागरूकता व कार्रवाई", tips_title: "जल-प्रदूषण कम करने के उपाय",
+        tip_1: "कचरा सही जगह डालें; नालियों में न फेंकें।",
+        tip_2: "पर्यावरण-अनुकूल घरेलू/व्यक्तिगत उत्पाद अपनाएँ।",
+        tip_3: "स्थानीय सफाई अभियानों में भाग लें।",
+        gov_title: "सरकारी पहल",
+        gov_ganga: "गंगा नदी तंत्र का संरक्षण।",
+        gov_jal: "जल संरक्षण व सुरक्षा अभियान।",
+        gov_swachh: "स्वच्छता और कचरा प्रबंधन।",
+
+        vol_title: "AquaGuard के साथ स्वयंसेवा", vol_sub: "क्लीन-अप आयोजित करें, रिपोर्ट सत्यापित करें, जागरूकता फैलाएँ।",
+        vol_count: "पंजीकृत स्वयंसेवक",
+        vol_benefits: "लाभ", vol_b1: "स्थानीय जल निकायों पर सीधा प्रभाव।", vol_b2: "समान विचारधारा वाले लोगों व NGOs से जुड़ें।", vol_b3: "आभार-पत्र प्राप्त करें।",
+        name: "नाम", phone: "फोन", msg: "आप स्वयंसेवा क्यों करना चाहते हैं?", apply: "आवेदन करें",
+
+        about_title: "हमारे बारे में", mission: "मिशन", mission_text: "नागरिकों को रिपोर्टिंग व जागरूकता से सक्षम कर जल निकायों की रक्षा करना।",
+        values: "मूल्य", v1: "पारदर्शिता व जन-भागीदारी", v2: "डाटा-आधारित निर्णय", v3: "सतत व समावेशी सफाई",
+        vision: "विजन", vision_text: "जन-भागीदारी से स्वस्थ व लचीले जल-परितंत्र।",
+        contact: "संपर्क", ngo_contacts: "NGO सम्पर्क",
+
+        footer: "हर बूंद की रक्षा करें।",
+        login: "लॉगिन", signup: "साइन-अप", password: "पासवर्ड",
+      }
+    };
+    let currentLang = localStorage.getItem('aq_lang') || 'en';
+    const applyLang = () => {
+      const dict = i18n[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      localStorage.setItem('aq_lang', currentLang);
+    };
+    document.getElementById('langBtn').onclick = () => { currentLang = currentLang === 'en' ? 'hi' : 'en'; applyLang(); };
+    applyLang();
+
+    /* -------------------------- AUTH (localStorage) -------------------------- */
+    const auth = {
+      get users() { return JSON.parse(localStorage.getItem('aq_users') || '[]') },
+      set users(v) { localStorage.setItem('aq_users', JSON.stringify(v)) },
+      get me() { return JSON.parse(localStorage.getItem('aq_me') || 'null') },
+      set me(v) { localStorage.setItem('aq_me', JSON.stringify(v)) }
+    };
+    const authModal = document.getElementById('authModal');
+    const loginBtn = document.getElementById('loginBtn');
+
+    function toggleAuth(showing) { authModal.style.display = showing ? 'grid' : 'none'; }
+
+    // UPDATED LOGIN BUTTON BEHAVIOUR: login or signout
+    loginBtn.onclick = () => {
+      if (auth.me) {
+        // already logged in → offer signout
+        if (confirm('Do you want to sign out?')) {
+          auth.me = null;
+          loginBtn.innerHTML = '👤';
+          loginBtn.title = 'Login/Signup';
+          // refresh lists so admin controls disappear if needed
+          renderLists();
+          alert('Signed out successfully');
+        }
+      } else {
+        // not logged in → open modal
+        toggleAuth(true);
+      }
+    };
+
+    function toggleForms() {
+      const loginForm = document.getElementById('loginForm');
+      const signupForm = document.getElementById('signupForm');
+      const authTitle = document.getElementById('authTitle');
+      if (loginForm.style.display === 'none') {
+        loginForm.style.display = 'block';
+        signupForm.style.display = 'none';
+        authTitle.textContent = 'Welcome Back';
+      } else {
+        loginForm.style.display = 'none';
+        signupForm.style.display = 'block';
+        authTitle.textContent = 'Create Account';
+      }
+    }
+
+
+    document.getElementById('signupForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const u = { name: suName.value.trim(), phone: suPhone.value.trim(), email: suEmail.value.trim().toLowerCase(), pass: suPass.value };
+      const exists = auth.users.find(x => x.email === u.email);
+      if (exists) { alert('User already exists'); return }
+      auth.users = [...auth.users, u]; auth.me = { name: u.name, email: u.email };
+      loginBtn.textContent = u.name.split(' ')[0]; toggleAuth(false);
+    });
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const email = loginEmail.value.trim().toLowerCase(), pass = loginPass.value;
+      // Check for admin login
+      if (email === 'admin@gmail.com' && pass === 'admin') {
+        auth.me = { name: 'Admin', email: 'admin@gmail.com', isAdmin: true };
+        loginBtn.innerHTML = '👑';
+        loginBtn.title = 'Admin';
+        toggleAuth(false);
+        alert('✅ Logged in as Admin');
+        renderLists();
+        return;
+      }
+      const user = auth.users.find(x => x.email === email && x.pass === pass);
+      if (!user) return alert('Invalid credentials');
+      auth.me = { name: user.name, email: user.email };
+      loginBtn.innerHTML = '👤';
+      loginBtn.title = user.name;
+      toggleAuth(false);
+    });
+    if (auth.me) {
+      if (auth.me.isAdmin) {
+        loginBtn.innerHTML = '👑';
+        loginBtn.title = 'Admin';
+      } else {
+        loginBtn.innerHTML = '👤';
+        loginBtn.title = auth.me.name;
+      }
+    }
+
+    /* -------------------------- DATA (dummy) -------------------------- */
+    const imgPlace = "https://images.unsplash.com/photo-1534088568595-a066f410bcda?q=60&auto=format&fit=crop&w=400&h=300";
+    const now = () => new Date().toLocaleString();
+    let reports = JSON.parse(localStorage.getItem('aq_reports') || 'null') || [
+      { id: 1, img: imgPlace, desc: "Oil sheen near bridge", lat: 28.6139, lng: 77.2090, when: now(), votes: 5, comments: [{ u: "Ravi", t: "Reported to local body" }], resolved: false },
+      { id: 2, img: imgPlace, desc: "Plastic waste along riverbank", lat: 22.5726, lng: 88.3639, when: now(), votes: 12, comments: [{ u: "Asha", t: "We can plan a cleanup this Sunday" }], resolved: true },
+      { id: 3, img: imgPlace, desc: "Sewage smell near outfall", lat: 19.0760, lng: 72.8777, when: now(), votes: 3, comments: [], resolved: false },
+    ];
+    let volCount = parseInt(localStorage.getItem('aq_volcount') || '50', 10);
+    const saveReports = () => localStorage.setItem('aq_reports', JSON.stringify(reports));
+
+    /* -------------------------- HOME STATS -------------------------- */
+    function refreshStats() {
+      document.getElementById('statReports').textContent = reports.length;
+      document.getElementById('statCleaned').textContent = reports.filter(r => r.resolved).length + 15; // fun dummy
+      document.getElementById('statVolunteers').textContent = volCount;
+      document.getElementById('statSaved').textContent = Math.max(1, Math.floor(reports.filter(r => r.resolved).length / 2) + 15);
+    }
+    refreshStats();
+
+    /* -------------------------- REPORT FORM + MAP -------------------------- */
+    let reportMap, reportMarker;
+    function initReportMap() {
+      if (reportMap) return; // init once
+      reportMap = L.map('reportMap').setView([20.5937, 78.9629], 5);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: "© OSM" }).addTo(reportMap);
+      function setMarker(lat, lng) {
+        lat = +lat; lng = +lng;
+        if (reportMarker) reportMarker.setLatLng([lat, lng]); else reportMarker = L.marker([lat, lng]).addTo(reportMap);
+        reportMap.setView([lat, lng], 13);
+        document.getElementById('lat').value = lat.toFixed(6);
+        document.getElementById('lng').value = lng.toFixed(6);
+      }
+      reportMap.on('click', e => setMarker(e.latlng.lat, e.latlng.lng));
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          setMarker(pos.coords.latitude, pos.coords.longitude);
+        }, () => setMarker(28.6139, 77.2090)); // fallback Delhi
+      } else { setMarker(28.6139, 77.2090); }
+    }
+
+    document.getElementById('reportForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const description = document.getElementById('desc').value.trim();
+      const lat = parseFloat(document.getElementById('lat').value || '0');
+      const lng = parseFloat(document.getElementById('lng').value || '0');
+      if (!description) { alert('Please provide a description'); return; }
+      let img = imgPlace;
+      const file = document.getElementById('photo').files[0];
+      if (file) {
+        const url = URL.createObjectURL(file); img = url;
+      }
+      const id = (Math.max(0, ...reports.map(r => r.id)) + 1);
+      reports.unshift({ id, img, desc: description, lat, lng, when: now(), votes: 0, comments: [], resolved: false });
+      saveReports(); refreshStats();
+      alert('✅ Report Submitted Successfully!\n\nYour report has been added to the Reports List.');
+      e.target.reset();
+      location.hash = "#list"; show("list");
+    });
+
+    /* -------------------------- REPORT LISTS & INTERACTIONS -------------------------- */
+    function renderLists() {
+      const list = document.getElementById('reportList'); list.innerHTML = "";
+      const res = document.getElementById('resolvedList'); res.innerHTML = "";
+      reports.forEach(r => {
+        const el = document.createElement('div');
+        el.className = 'report';
+        el.innerHTML = `
+      <img src="${r.img}" alt="report image"/>
+      <div>
+        <div style="display:flex; justify-content:space-between; gap:10px">
+          <div><b>#${r.id}</b> — ${escapeHtml(r.desc)}</div>
+          <div class="meta">📍 ${r.lat.toFixed(4)}, ${r.lng.toFixed(4)} • 🕒 ${r.when}</div>
+        </div>
+        <div class="vote-row">
+          <button class="btn ghost up">👍 <span>${r.votes}</span></button>
+          <button class="btn ghost down">👎</button>
+          <button class="btn ghost mapbtn">🗺️ View</button>
+          <span class="meta" style="margin-left:auto">${r.resolved ? '✅ Resolved' : '🟡 Active'}</span>
+          <span class="meta">${isAdmin() ? ' • (Admin)' : ''}</span>
+          ${isAdmin() ? `<button class="btn" style="margin-left:6px" data-action="toggle" data-id="${r.id}">${r.resolved ? 'Mark Active' : 'Resolve'}</button>` : ''}
+          ${isAdmin() && !r.resolved ? `<button class="btn" style="margin-left:6px; background:var(--bad)" data-action="delete" data-id="${r.id}">🗑️ Delete</button>` : ''}
+          ${isAdmin() && r.resolved ? `<button class="btn" style="margin-left:6px; background:var(--bad)" data-action="delete" data-id="${r.id}">🗑️ Delete</button>` : ''}
+        </div>
+        <div class="comment-box">
+          <div>${r.comments.map(c => `<div class="comment"><b>${escapeHtml(c.u)}:</b> ${escapeHtml(c.t)}</div>`).join('')}</div>
+          <div style="display:flex; gap:6px">
+            <input class="cmt" placeholder="Write a comment..." />
+            <button class="btn addc">💬 Comment</button>
+          </div>
+        </div>
+      </div>`;
+        const mount = r.resolved ? res : list; mount.appendChild(el);
+
+        // events
+        el.querySelector('.up').onclick = () => {
+          if (!mustLogin()) return;
+          r.votes++; saveReports(); renderLists();
+        };
+        el.querySelector('.down').onclick = () => {
+          if (!mustLogin()) return;
+          r.votes--; saveReports(); renderLists();
+        };
+        el.querySelector('.addc').onclick = () => {
+          if (!mustLogin()) return;
+          const input = el.querySelector('.cmt');
+          const t = input.value.trim(); if (!t) return;
+          r.comments.push({ u: auth.me.name || 'User', t }); input.value = "";
+          saveReports(); renderLists();
+        };
+        el.querySelector('.mapbtn').onclick = () => {
+          location.hash = "#map"; show("map"); setTimeout(() => {
+            hotspotMap.setView([r.lat, r.lng], 14);
+            L.marker([r.lat, r.lng]).addTo(hotspotMap).bindPopup(`#${r.id}: ${escapeHtml(r.desc)}`).openPopup();
+          }, 200);
+        };
+        const toggleBtn = el.querySelector('.vote-row .btn[data-action="toggle"]');
+        if (toggleBtn) toggleBtn.onclick = () => {
+          r.resolved = !r.resolved; saveReports(); refreshStats(); renderLists();
+        };
+        const deleteBtn = el.querySelector('.vote-row .btn[data-action="delete"]');
+        if (deleteBtn) deleteBtn.onclick = () => {
+          if (confirm(`Are you sure you want to delete report #${r.id}?`)) {
+            reports = reports.filter(rep => rep.id !== r.id);
+            saveReports(); refreshStats(); renderLists();
+            alert('Report deleted successfully');
+          }
+        };
+      });
+    }
+
+    /* -------------------------- ADMIN (simple) -------------------------- */
+    function isAdmin() {
+      const me = auth.me; if (!me) return false;
+      const admins = ["admin@gmail.com", "ngo@aquaguard.local"];
+      return admins.includes(me.email);
+    }
+
+    /* -------------------------- MUST LOGIN GUARD -------------------------- */
+    function mustLogin() {
+      if (!auth.me) { alert("Please login to continue."); toggleAuth(true); return false; }
+      return true;
+    }
+
+    /* -------------------------- HOTSPOT MAP -------------------------- */
+    let hotspotMap, hotLayerInit = false;
+    function initHotspotMap() {
+      if (!hotspotMap) {
+        hotspotMap = L.map('hotspotMap').setView([22.9734, 78.6569], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: "© OSM" }).addTo(hotspotMap);
+      }
+      if (hotLayerInit) return;
+      hotLayerInit = true;
+      // dummy markers
+      const pts = [
+        [28.61, 77.20, "Industrial discharge"],
+        [19.07, 72.87, "Sewage outfall"],
+        [22.57, 88.36, "Plastic accumulation zone"],
+        [13.08, 80.27, "Oil spill reports"],
+        [26.85, 80.95, "Foam on river surface"],
+      ];
+      pts.forEach(p => L.marker([p[0], p[1]]).addTo(hotspotMap).bindPopup("🔥 " + p[2]));
+    }
+
+    /* -------------------------- VOLUNTEER FORM -------------------------- */
+    document.getElementById('volCount').textContent = volCount;
+    document.getElementById('volForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!mustLogin()) return;
+      volCount++; localStorage.setItem('aq_volcount', String(volCount));
+      document.getElementById('volCount').textContent = volCount;
+      refreshStats(); alert('Thanks for volunteering!');
+      e.target.reset();
+    });
+
+    /* -------------------------- HELPERS -------------------------- */
+    function escapeHtml(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) }
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    /* boot */
+    show((location.hash || "#home").replace("#", ""));
+    renderLists();
+  </script>
+</body>
+
+</html>
